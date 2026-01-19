@@ -1,0 +1,8 @@
+{
+    "workbench.colorCustomizations": {
+        "editorRuler.foreground": "#8940ff",
+        "activityBar.background": "#171F7F",
+        "titleBar.activeBackground": "#212BB2",
+        "titleBar.activeForeground": "#FBFBFE"
+    }
+}

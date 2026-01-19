@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>TimeWatch Auto-Fill</title>
+  <style>
+    body {
+      width: 320px;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 14px;
+    }
+    h1 {
+      font-size: 18px;
+      margin: 0 0 16px 0;
+      color: #333;
+    }
+    .section {
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #eee;
+    }
+    .section:last-of-type {
+      border-bottom: none;
+      margin-bottom: 8px;
+    }
+    .section-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: #666;
+      margin-bottom: 8px;
+    }
+    .form-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+      align-items: center;
+    }
+    .form-group {
+      flex: 1;
+    }
+    label {
+      display: block;
+      margin-bottom: 4px;
+      font-weight: 500;
+      color: #555;
+      font-size: 12px;
+    }
+    input[type="time"], input[type="text"] {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      box-sizing: border-box;
+      font-size: 14px;
+    }
+    input[type="number"] {
+      width: 60px;
+      padding: 6px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      text-align: center;
+      font-size: 14px;
+      -moz-appearance: textfield;
+    }
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: inner-spin-button;
+      opacity: 1;
+      height: 24px;
+    }
+    .date-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 6px;
+    }
+    .date-row label {
+      width: 50px;
+      margin: 0;
+      font-size: 12px;
+    }
+    .date-separator {
+      color: #999;
+      font-size: 14px;
+    }
+    .variance-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .variance-row input[type="checkbox"] {
+      width: auto;
+    }
+    .variance-row input[type="number"] {
+      width: 50px;
+      padding: 4px;
+    }
+    button {
+      width: 100%;
+      padding: 14px;
+      background: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #45a049;
+    }
+    button:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+    #status {
+      margin-top: 12px;
+      padding: 10px;
+      border-radius: 4px;
+      display: none;
+      font-size: 13px;
+    }
+    #status.success {
+      display: block;
+      background: #d4edda;
+      color: #155724;
+    }
+    #status.error {
+      display: block;
+      background: #f8d7da;
+      color: #721c24;
+    }
+    #status.info {
+      display: block;
+      background: #cce5ff;
+      color: #004085;
+    }
+    .help-text {
+      font-size: 10px;
+      color: #888;
+      margin-top: 4px;
+    }
+    .saved-indicator {
+      font-size: 10px;
+      color: #4CAF50;
+      margin-right: 4px;
+    }
+    .period-display {
+      background: #f8f9fa;
+      padding: 10px;
+      border-radius: 4px;
+      margin-bottom: 8px;
+    }
+    .period-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+    .period-row:last-child {
+      margin-bottom: 0;
+    }
+    .period-label {
+      font-size: 12px;
+      color: #666;
+      width: 45px;
+    }
+    .period-values {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .period-values input[type="number"] {
+      width: 55px;
+    }
+    .period-values .month-input {
+      width: 45px;
+    }
+    .period-values .day-input {
+      width: 40px;
+    }
+  </style>
+</head>
+<body>
+  <h1>⏰ TimeWatch Auto-Fill</h1>
+
+  <div class="section">
+    <div class="section-title">פרטי חשבון <span id="savedIndicator" class="saved-indicator"></span></div>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="companyId">מספר חברה</label>
+        <input type="text" id="companyId" placeholder="4381">
+      </div>
+      <div class="form-group">
+        <label for="employeeId">מספר עובד</label>
+        <input type="text" id="employeeId" placeholder="507090">
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">תקופה למילוי</div>
+    <div class="period-display">
+      <div class="period-row">
+        <span class="period-label">חודש:</span>
+        <div class="period-values">
+          <input type="number" id="periodYear" min="2020" max="2030">
+          <span class="date-separator">-</span>
+          <input type="number" id="periodMonth" class="month-input" min="1" max="12">
+        </div>
+      </div>
+      <div class="period-row">
+        <span class="period-label">מתאריך:</span>
+        <div class="period-values">
+          <input type="number" id="startYear" min="2020" max="2030">
+          <span class="date-separator">-</span>
+          <input type="number" id="startMonth" class="month-input" min="1" max="12">
+          <span class="date-separator">-</span>
+          <input type="number" id="startDay" class="day-input" min="1" max="31">
+        </div>
+      </div>
+      <div class="period-row">
+        <span class="period-label">עד תאריך:</span>
+        <div class="period-values">
+          <input type="number" id="endYear" min="2020" max="2030">
+          <span class="date-separator">-</span>
+          <input type="number" id="endMonth" class="month-input" min="1" max="12">
+          <span class="date-separator">-</span>
+          <input type="number" id="endDay" class="day-input" min="1" max="31">
+        </div>
+      </div>
+    </div>
+    <div class="help-text">ימי עבודה (א'-ה') בלבד, לא כולל היום</div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">שעות עבודה</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="entryTime">כניסה</label>
+        <input type="time" id="entryTime" value="09:00">
+      </div>
+      <div class="form-group">
+        <label for="exitTime">יציאה</label>
+        <input type="time" id="exitTime" value="18:00">
+      </div>
+    </div>
+    <div class="variance-row">
+      <input type="checkbox" id="addVariance" checked>
+      <label for="addVariance" style="margin: 0;">שונות אקראית ±</label>
+      <input type="number" id="varianceMinutes" value="15" min="0" max="30">
+      <span>דקות</span>
+    </div>
+  </div>
+
+  <button id="fillBtn">מלא נוכחות</button>
+
+  <div id="status"></div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
